@@ -89,14 +89,15 @@ class CF7_Views_Entries_List_Table extends WP_List_Table {
 			return;
 		}
 
-		$entry_ids = isset( $_POST['entry'] ) ? array_map( 'intval', $_POST['entry'] ) : array();
+		// The form of the list is sent with GET.
+		$entry_ids = isset( $_REQUEST['entry'] ) ? array_filter( array_map( 'intval', (array) $_REQUEST['entry'] ) ) : array();
 
 		if ( empty( $entry_ids ) ) {
 			return;
 		}
 
 		// Verify nonce
-		if ( ! wp_verify_nonce( $_POST['_wpnonce'], 'bulk-entries' ) ) {
+		if ( ! isset( $_REQUEST['_wpnonce'] ) || ! wp_verify_nonce( $_REQUEST['_wpnonce'], 'bulk-entries' ) ) {
 			wp_die( __( 'Security check failed', 'cf7-views' ) );
 		}
 
@@ -131,8 +132,6 @@ class CF7_Views_Entries_List_Table extends WP_List_Table {
 	 * Prepare items for display
 	 */
 	public function prepare_items() {
-		$this->process_bulk_action();
-
 		$per_page     = 20;
 		$current_page = $this->get_pagenum();
 		$offset       = ( $current_page - 1 ) * $per_page;
@@ -196,13 +195,13 @@ class CF7_Views_Entries_List_Table extends WP_List_Table {
 		$actions = array(
 			'view'   => sprintf(
 				'<a href="?post_type=cf7-views&page=%s&action=view&entry_id=%d"><span class="dashicons dashicons-visibility" style="font-size: 14px; vertical-align: middle; margin-right: 3px;"></span>%s</a>',
-				$_REQUEST['page'],
+				'cf7-views-entries',
 				$item->id,
 				__( 'View', 'cf7-views' )
 			),
 			'delete' => sprintf(
 				'<a href="?post_type=cf7-views&page=%s&action=delete&entry_id=%d&_wpnonce=%s" onclick="return confirm(\'%s\')"><span class="dashicons dashicons-trash" style="font-size: 14px; vertical-align: middle; margin-right: 3px; color: #d63638;"></span>%s</a>',
-				$_REQUEST['page'],
+				'cf7-views-entries',
 				$item->id,
 				wp_create_nonce( 'delete_entry_' . $item->id ),
 				__( 'Are you sure you want to delete this entry?', 'cf7-views' ),
@@ -407,7 +406,7 @@ class CF7_Views_Entries_List_Table extends WP_List_Table {
 		$headers     = array_merge( $all_fields, $field_names );
 
 		// Write CSV headers
-		fputcsv( $output, $headers );
+		fputcsv( $output, cf7_views_csv_row( $headers ) );
 
 		// Write data rows
 		foreach ( $entries as $entry ) {
@@ -432,7 +431,7 @@ class CF7_Views_Entries_List_Table extends WP_List_Table {
 				$row[] = $value;
 			}
 
-			fputcsv( $output, $row );
+			fputcsv( $output, cf7_views_csv_row( $row ) );
 		}
 
 		fclose( $output );

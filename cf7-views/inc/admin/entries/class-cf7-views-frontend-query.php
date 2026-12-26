@@ -26,7 +26,6 @@ class CF7_Views_Frontend_Query {
 		add_filter( 'cf7_views_query_data', array( $this, 'add_entries_data' ), 10, 3 );
 		add_filter( 'cf7_views_available_fields', array( $this, 'add_entry_fields' ), 10, 2 );
 		add_action( 'wp_ajax_cf7_views_search_entries', array( $this, 'ajax_search_entries' ) );
-		add_action( 'wp_ajax_nopriv_cf7_views_search_entries', array( $this, 'ajax_search_entries' ) );
 	}
 
 	/**
@@ -201,8 +200,13 @@ class CF7_Views_Frontend_Query {
 	 */
 	public function ajax_search_entries() {
 		// Verify nonce
-		if ( ! wp_verify_nonce( $_POST['nonce'], 'cf7_views_nonce' ) ) {
+		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( $_POST['nonce'], 'cf7_views_nonce' ) ) {
 			wp_die( 'Security check failed' );
+		}
+
+		// The search is not limited to a View, so only people who can see all entries can use it.
+		if ( ! current_user_can( cf7_views_entries_capability() ) ) {
+			wp_send_json_error( 'You are not allowed to perform this action.' );
 		}
 
 		$form_id = isset( $_POST['form_id'] ) ? intval( $_POST['form_id'] ) : 0;
@@ -395,7 +399,7 @@ class CF7_Views_Frontend_Query {
 					<div class="cf7-views-search-submit">
 						<input type="submit" value="<?php echo esc_attr( $args['submit_text'] ); ?>" class="button">
 						<?php if ( $current_search || $current_date_from || $current_date_to ) : ?>
-							<a href="<?php echo remove_query_arg( array( 'cf7_search', 'cf7_date_from', 'cf7_date_to', 'cf7_page' ) ); ?>"
+							<a href="<?php echo esc_url( remove_query_arg( array( 'cf7_search', 'cf7_date_from', 'cf7_date_to', 'cf7_page' ) ) ); ?>"
 							   class="button"><?php _e( 'Clear', 'cf7-views' ); ?></a>
 						<?php endif; ?>
 					</div>

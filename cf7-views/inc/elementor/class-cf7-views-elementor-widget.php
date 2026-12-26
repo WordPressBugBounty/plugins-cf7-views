@@ -130,7 +130,7 @@ class CF7_Views_Elementor_Widget extends Widget_Base {
 	protected function render() {
 
 		$settings = $this->get_settings_for_display();
-		$id       = $settings['cf7_view'];
+		$id       = absint( $settings['cf7_view'] );
 		if ( ! empty( $id ) ) {
 			echo do_shortcode( '[cf7-views id =' . $id . ']' );
 		}

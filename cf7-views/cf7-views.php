@@ -3,7 +3,7 @@
  * Plugin Name: CF7 Views
  * Plugin URI: https://cf7views.com
  * Description: Display Contact Form 7 Submissions in frontend. Now includes built-in entry storage and management.
- * Version: 3.2.6
+ * Version: 3.3
  * Author: WebHolics
  * Author URI: https://amansaini.me
  * Text Domain: cf7-views
@@ -138,7 +138,7 @@ function cf7_views_admin_scripts( $hook ) {
 			$js_files = array_diff( scandir( $js_dir ), array( '..', '.' ) );
 			$count    = 0;
 			foreach ( $js_files as $js_file ) {
-				if ( strpos( $js_file, '.js.map' ) === false ) {
+				if ( substr( $js_file, -3 ) === '.js' ) {
 					$js_file_name = $js_file;
 					wp_enqueue_script( 'cf7_views_script' . $count, CF7_VIEWS_URL . '/build/static/js/' . $js_file_name, array( 'jquery' ), '', true );
 					$count++;

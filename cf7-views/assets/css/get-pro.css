@@ -1,0 +1,336 @@
+/* Get Pro page. Orange comes from the CF7 Views logo, darkened so that white text on it is readable. */
+.cf7v-pro {
+	--ink: #27303f;
+	--muted: #56617a;
+	--brand: #b45309;
+	--brand-dark: #8f3f06;
+	--tint: #fff3e2;
+	--line: #dcdfe5;
+	max-width: 1160px;
+	margin: 24px 20px 48px 0;
+	color: var(--ink);
+	font-size: 15px;
+	line-height: 1.55;
+}
+.cf7v-pro p,
+.cf7v-pro td,
+.cf7v-pro th {
+	font-size: 15px;
+}
+.cf7v-pro p {
+	margin: 0;
+}
+#wpbody .cf7v-pro a:not(.cf7v-pro-button) {
+	color: var(--brand);
+}
+.cf7v-pro :focus-visible {
+	outline: 2px solid var(--brand);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+.cf7v-pro [hidden] {
+	display: none !important;
+}
+.cf7v-pro-header {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 40px;
+}
+.cf7v-pro-header img {
+	display: block;
+}
+.cf7v-pro h1 {
+	max-width: 21em;
+	margin: 0 0 12px;
+	padding: 0;
+	color: var(--ink);
+	font-size: 34px;
+	font-weight: 700;
+	line-height: 1.18;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+}
+.cf7v-pro h2 {
+	margin: 0 0 6px;
+	color: var(--ink);
+	font-size: 23px;
+	font-weight: 700;
+	line-height: 1.3;
+	letter-spacing: -0.01em;
+}
+.cf7v-pro .cf7v-pro-lead {
+	max-width: 42em;
+	margin-bottom: 28px;
+	color: var(--muted);
+	font-size: 16px;
+}
+#wpbody .cf7v-pro-button {
+	display: inline-block;
+	padding: 10px 18px;
+	border: 1px solid var(--brand);
+	border-radius: 6px;
+	background: var(--brand);
+	color: #fff;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.4;
+	text-align: center;
+	text-decoration: none;
+}
+#wpbody .cf7v-pro-button:hover,
+#wpbody .cf7v-pro-button:focus {
+	border-color: var(--brand-dark);
+	background: var(--brand-dark);
+	color: #fff;
+}
+#wpbody .cf7v-pro-button.is-secondary {
+	background: #fff;
+	color: var(--brand);
+}
+#wpbody .cf7v-pro-button.is-secondary:hover,
+#wpbody .cf7v-pro-button.is-secondary:focus {
+	background: var(--tint);
+	color: var(--brand-dark);
+}
+
+/* Goals */
+.cf7v-pro-goals {
+	display: grid;
+	grid-template-columns: 290px minmax(0, 1fr);
+	overflow: hidden;
+	border-radius: 12px;
+	background: var(--ink);
+}
+.cf7v-pro-tabs {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 20px 0 20px 20px;
+}
+.cf7v-pro-tabs button {
+	flex: 1;
+	padding: 14px 18px;
+	border: 0;
+	border-radius: 8px 0 0 8px;
+	background: transparent;
+	color: #fff;
+	font: inherit;
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 1.35;
+	text-align: left;
+	cursor: pointer;
+}
+.cf7v-pro-tabs button:hover {
+	background: #3b4659;
+}
+.cf7v-pro-tabs button:focus-visible {
+	outline-color: #fff;
+	outline-offset: -4px;
+}
+.cf7v-pro-tabs button[aria-selected="true"] {
+	background: #fff;
+	color: var(--ink);
+	font-weight: 600;
+}
+.cf7v-pro-tabs button[aria-selected="true"]:focus-visible {
+	outline-color: var(--brand);
+}
+.cf7v-pro-goal {
+	background: #fff;
+}
+.cf7v-pro-goal > img {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	border-bottom: 1px solid var(--line);
+	object-fit: cover;
+	object-position: top;
+}
+.cf7v-pro-goal-text {
+	padding: 20px 24px 24px;
+}
+.cf7v-pro-goal-text > p {
+	max-width: 44em;
+	min-height: 3.1em;
+}
+.cf7v-pro-goal-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 16px;
+}
+
+/* Plan finder */
+.cf7v-pro-finder {
+	margin-top: 56px;
+}
+.cf7v-pro-finder table {
+	width: 100%;
+	margin-top: 20px;
+	border-collapse: collapse;
+	background: #fff;
+}
+.cf7v-pro-finder th,
+.cf7v-pro-finder td {
+	padding: 9px 16px;
+	border-bottom: 1px solid var(--line);
+	text-align: left;
+}
+.cf7v-pro-finder [data-plan]:not(a) {
+	width: 15%;
+	text-align: center;
+}
+.cf7v-pro-finder thead th {
+	padding: 14px 16px;
+	font-weight: 600;
+}
+.cf7v-pro-finder tbody th {
+	font-weight: 400;
+}
+.cf7v-pro-finder label {
+	margin-right: 8px;
+}
+#wpbody .cf7v-pro-finder input[type="checkbox"] {
+	appearance: auto;
+	width: 17px;
+	min-width: 17px;
+	height: 17px;
+	margin: -2px 8px 0 0;
+	accent-color: var(--brand);
+}
+#wpbody .cf7v-pro-finder input[type="checkbox"]::before {
+	content: none;
+}
+.cf7v-pro-finder tbody a {
+	font-size: 13px;
+	white-space: nowrap;
+}
+.cf7v-pro-finder .dashicons {
+	color: #1f7a4d;
+	font-size: 26px;
+	width: 26px;
+	height: 26px;
+}
+.cf7v-pro-finder .is-match {
+	background: var(--tint);
+}
+.cf7v-pro-new {
+	margin-right: 8px;
+	padding: 2px 7px;
+	border-radius: 4px;
+	background: var(--tint);
+	color: var(--brand-dark);
+	font-size: 12px;
+	font-weight: 600;
+}
+.cf7v-pro-result {
+	position: sticky;
+	bottom: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px 20px;
+	align-items: center;
+	justify-content: space-between;
+	padding: 14px 16px;
+	background: var(--ink);
+	color: #fff;
+}
+.cf7v-pro-result p {
+	font-weight: 600;
+}
+.cf7v-pro-finder .cf7v-pro-note {
+	margin-top: 14px;
+	color: var(--muted);
+}
+
+/* Questions and reviews */
+.cf7v-pro-more {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 48px;
+	margin-top: 56px;
+}
+.cf7v-pro-more details {
+	padding: 12px 0;
+	border-bottom: 1px solid var(--line);
+}
+.cf7v-pro-more summary {
+	font-size: 15px;
+	font-weight: 600;
+	cursor: pointer;
+}
+.cf7v-pro-more details p {
+	margin-top: 6px;
+	color: var(--muted);
+}
+.cf7v-pro-more details + p {
+	margin-top: 14px;
+}
+.cf7v-pro-more blockquote {
+	margin: 14px 0 22px;
+}
+.cf7v-pro-more cite {
+	color: var(--muted);
+	font-style: normal;
+}
+
+@media (max-width: 1100px) {
+	.cf7v-pro-goals {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.cf7v-pro-tabs {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		padding: 12px;
+	}
+	.cf7v-pro-tabs button {
+		border-radius: 8px;
+	}
+}
+@media (max-width: 782px) {
+	.cf7v-pro {
+		margin-right: 10px;
+	}
+	.cf7v-pro h1 {
+		font-size: 27px;
+	}
+	.cf7v-pro-more {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 36px;
+	}
+	.cf7v-pro-finder th,
+	.cf7v-pro-finder td,
+	.cf7v-pro-finder thead th {
+		padding: 10px 6px;
+		font-size: 13px;
+	}
+	.cf7v-pro-finder tbody a {
+		display: block;
+		margin: 4px 0 0 25px;
+	}
+	.cf7v-pro-finder label {
+		display: flex;
+		align-items: center;
+		margin: 0;
+	}
+	#wpbody .cf7v-pro-finder input[type="checkbox"] {
+		flex: none;
+		margin-top: 0;
+	}
+	.cf7v-pro-new {
+		margin-left: 25px;
+	}
+}
+@media (max-width: 480px) {
+	.cf7v-pro-tabs button {
+		padding: 10px;
+		font-size: 14px;
+	}
+	.cf7v-pro-goal-text {
+		padding: 16px;
+	}
+}

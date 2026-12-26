@@ -2,7 +2,7 @@
 class CF7_Views_Support {
 
 	function __construct() {
-		add_action( 'admin_menu', array( $this, 'add_page' ) );
+		add_action( 'admin_menu', array( $this, 'add_page' ), 20 ); // After Get Pro, so that Help is last.
 
 	}
 
@@ -38,7 +38,7 @@ class CF7_Views_Support {
 			<div class="nfviews-views-help-content">
 			<!-- <p><a target="_blank" href="https://nfviews.com/docs">Please check docs here.</a></p> -->
 			<p><a target="_blank" href="https://cf7views.com/contact">Support is available here.</a></p>
-			<p>If you enjoyed using Views for WPForms, <a target="_blank" href="https://wordpress.org/support/plugin/cf7-views/reviews/?filter=5">please leave a positive review here.</a> On the other hand, if you were not satisfied with it, <a target="_blank" href="https://cf7views.com/contact">please let us know the reasons why at this link.</a></p>
+			<p>If you enjoyed using CF7 Views, <a target="_blank" href="https://wordpress.org/support/plugin/cf7-views/reviews/?filter=5">please leave a positive review here.</a> On the other hand, if you were not satisfied with it, <a target="_blank" href="https://cf7views.com/contact">please let us know the reasons why at this link.</a></p>
 			</div>
 			</div>
 

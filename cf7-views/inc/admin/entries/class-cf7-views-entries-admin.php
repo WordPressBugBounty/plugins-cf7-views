@@ -35,7 +35,6 @@ class CF7_Views_Entries_Admin {
 		// Reorder submenu after all menus are added so "Entries" sits directly after "All CF7 Views"
 		// Use a very late priority to ensure other plugins/themes have registered their submenus
 		add_action( 'admin_menu', array( $this, 'reorder_entries_submenu' ), 999 );
-		add_action( 'admin_init', array( $this, 'handle_single_actions' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_scripts' ) );
 	}
 
@@ -84,14 +83,31 @@ class CF7_Views_Entries_Admin {
 	 * Add admin menu
 	 */
 	public function add_admin_menu() {
-		add_submenu_page(
+		$hook = add_submenu_page(
 			'edit.php?post_type=cf7-views',
 			__( 'Form Entries (Beta)', 'cf7-views' ),
 			__( 'Entries (Beta)', 'cf7-views' ),
-			'read',
+			cf7_views_entries_capability(),
 			'cf7-views-entries',
 			array( $this, 'display_admin_page' )
 		);
+
+		// Runs only on the Entries page, before anything is printed, so that exports can be downloaded.
+		if ( $hook ) {
+			add_action( 'load-' . $hook, array( $this, 'handle_single_actions' ) );
+			add_action( 'load-' . $hook, array( $this, 'handle_bulk_actions' ) );
+		}
+	}
+
+	/**
+	 * Handle bulk actions of the entries list (delete, export)
+	 */
+	public function handle_bulk_actions() {
+		if ( ! current_user_can( cf7_views_entries_capability() ) ) {
+			return;
+		}
+		$this->list_table = new CF7_Views_Entries_List_Table();
+		$this->list_table->process_bulk_action();
 	}
 
 	/**
@@ -102,13 +118,12 @@ class CF7_Views_Entries_Admin {
 			return;
 		}
 
-		// Check user capabilities - use edit_posts for delete actions
-		$action       = isset( $_GET['action'] ) ? sanitize_text_field( $_GET['action'] ) : '';
-		$required_cap = ( $action === 'delete' ) ? 'edit_posts' : 'read';
-
-		if ( ! current_user_can( $required_cap ) ) {
+		// Entries have personal data of the people who sent the form.
+		if ( ! current_user_can( cf7_views_entries_capability() ) ) {
 			return;
 		}
+
+		$action   = isset( $_GET['action'] ) ? sanitize_text_field( $_GET['action'] ) : '';
 
 		$entry_id = isset( $_GET['entry_id'] ) ? intval( $_GET['entry_id'] ) : 0;
 
@@ -118,7 +133,7 @@ class CF7_Views_Entries_Admin {
 
 		switch ( $action ) {
 			case 'delete':
-				if ( ! wp_verify_nonce( $_GET['_wpnonce'], 'delete_entry_' . $entry_id ) ) {
+				if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( $_GET['_wpnonce'], 'delete_entry_' . $entry_id ) ) {
 					wp_die( __( 'Security check failed', 'cf7-views' ) );
 				}
 
@@ -180,7 +195,7 @@ class CF7_Views_Entries_Admin {
 	 */
 	public function display_admin_page() {
 		// Check user capabilities
-		if ( ! current_user_can( 'read' ) ) {
+		if ( ! current_user_can( cf7_views_entries_capability() ) ) {
 			wp_die( __( 'You do not have sufficient permissions to access this page.', 'cf7-views' ) );
 		}
 
@@ -217,7 +232,7 @@ class CF7_Views_Entries_Admin {
 							<?php _e( 'The entries table could not be created. Please check your database permissions.', 'cf7-views' ); ?>
 						</p>
 						<p>
-							<a href="<?php echo add_query_arg( 'force_create_table', '1' ); ?>" class="button">
+							<a href="<?php echo esc_url( add_query_arg( 'force_create_table', '1' ) ); ?>" class="button">
 								<?php _e( 'Try Creating Table Again', 'cf7-views' ); ?>
 							</a>
 						</p>
@@ -270,7 +285,7 @@ class CF7_Views_Entries_Admin {
 			</div>
 			<?php
 			// Debug info for troubleshooting
-			if ( isset( $_GET['debug'] ) && current_user_can( 'edit_posts' ) ) {
+			if ( isset( $_GET['debug'] ) ) {
 				$table_info = $this->db->get_table_info();
 				?>
 				<div class="notice notice-info">
@@ -296,7 +311,7 @@ class CF7_Views_Entries_Admin {
 					<strong><?php _e( 'Statistics:', 'cf7-views' ); ?></strong>
 					<?php printf( __( 'Total Entries: %d', 'cf7-views' ), $total_entries ); ?> |
 					<?php printf( __( 'Forms with Entries: %d', 'cf7-views' ), count( $forms_with_entries ) ); ?>
-					<?php // Debug Info link intentionally hidden. Use ?debug=1 to view debug panel if needed and you have 'edit_posts' capability. ?>
+					<?php // Debug Info link intentionally hidden. Use ?debug=1 to view debug panel if needed. ?>
 				</p>
 			</div>
 
@@ -512,7 +527,7 @@ class CF7_Views_Entries_Admin {
 
 		// Prepare headers
 		$headers = array( 'Field Name', 'Value' );
-		fputcsv( $output, $headers );
+		fputcsv( $output, cf7_views_csv_row( $headers ) );
 
 		// Write basic entry information
 		$basic_fields = array(
@@ -523,7 +538,7 @@ class CF7_Views_Entries_Admin {
 		);
 
 		foreach ( $basic_fields as $field_name => $value ) {
-			fputcsv( $output, array( $field_name, $value ) );
+			fputcsv( $output, cf7_views_csv_row( array( $field_name, $value ) ) );
 		}
 
 		// Write form data
@@ -534,7 +549,7 @@ class CF7_Views_Entries_Admin {
 				} else {
 					$value = (string) $field_value;
 				}
-				fputcsv( $output, array( $field_name, $value ) );
+				fputcsv( $output, cf7_views_csv_row( array( $field_name, $value ) ) );
 			}
 		}
 

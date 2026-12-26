@@ -61,7 +61,7 @@ class CF7_Views_Shortcode {
 		);
 
 		if ( ! empty( $_GET['pagenum'] ) ) {
-			$page_no        = sanitize_text_field( $_GET['pagenum'] );
+			$page_no        = $this->get_page_no();
 			$offset         = $per_page * ( $page_no - 1 );
 			$args['offset'] = $offset;
 			$this->seq_no   = $offset + 1;
@@ -222,24 +222,27 @@ class CF7_Views_Shortcode {
 		$field_html .= '<div class="cf7-view-field-cont field-' . esc_attr( $form_field_id ) . ' ' . esc_attr( $class ) . '">';
 
 		// check if it's a form field
-		if ( ! empty( $sub ) && is_object( $sub ) && ( $form_field_id !== 'entryId' && $form_field_id !== 'sequenceNumber' ) ) {
+		if ( ! empty( $sub ) && is_object( $sub ) && ! in_array( $form_field_id, array( 'entryId', 'entryDate', 'sequenceNumber' ), true ) ) {
 			// if view type is table then don't send label
 			if ( ! empty( $label && $view_type != 'table' ) ) {
 				$field_html .= '<div class="field-label">' . esc_html( $label ) . '</div>';
 			}
 			$form_field_type = isset( $this->form_fields[ $form_field_id ] ) ? $this->form_fields[ $form_field_id ]['type'] : $form_field_id;
-			$field_value     = $this->get_field_value( $form_field_id, $sub );
-			$field_value     = $this->get_repeaters_value( $field_value, $form_field_id, $sub );
+			// Contact Form 7 saves what visitors typed as it is. Escape it here, as images, links and the filter below add HTML to it.
+			$field_value = map_deep( $this->get_field_value( $form_field_id, $sub ), 'esc_html' );
 			if ( is_array( $field_value ) ) {
 				$field_value = implode( ',', $field_value );
 			}
+			$field_value = $this->get_repeaters_value( $field_value, $form_field_id, $sub );
 
 			if ( $form_field_type == 'file' ) {
 				$value = get_post_meta( $sub->id(), '_cf7_attachment_' . $form_field_id, true );
 
-				if ( ! empty( $value ) ) {
-					$img_html = '';
-					foreach ( $value as $file ) {
+				if ( ! empty( $value ) && is_array( $value ) ) {
+					// Old versions of Contact Form 7 send one file without a list.
+					$files      = isset( $value['path'] ) ? array( $value ) : $value;
+					$files_html = array();
+					foreach ( $files as $file ) {
 						if ( isset( $fieldSettings->displayFileType ) && $fieldSettings->displayFileType == 'Image' ) {
 							$width    = ! empty( $fieldSettings->imageWidth ) ? $fieldSettings->imageWidth : '100%';
 							$img_html = '<img style="width:' . esc_attr( $width ) . '" class="cf7-view-img" src="' . esc_url( $file['path'] ) . '">';
@@ -258,13 +261,14 @@ class CF7_Views_Shortcode {
 								esc_html( basename( $file['path'] ) )
 							);
 						}
+						$files_html[] = $img_html;
 					}
-					$field_value = $img_html;
+					$field_value = implode( ' ', $files_html );
 				}
 			}
 
 			$field_value = apply_filters( 'cf7views-field-value', $field_value, $field, $view_settings, $sub );
-			$field_html .= esc_html( (string) $field_value );
+			$field_html .= wp_kses_post( (string) $field_value );
 		} else {
 
 			switch ( $form_field_id ) {
@@ -278,6 +282,18 @@ class CF7_Views_Shortcode {
 					$field_html .= '<div class="cf7-view-field-value cf7-view-field-type-entryId-value">';
 					$field_html .= esc_html( $sub->id() );
 					$field_html .= '</div>';
+					break;
+				case 'entryDate':
+					if ( is_object( $sub ) ) {
+						$date_format = get_option( 'date_format' );
+						// Views made with the Pro version can also have the time.
+						if ( ! empty( $fieldSettings->displayTime ) ) {
+							$date_format .= ' ' . get_option( 'time_format' );
+						}
+						$field_html .= '<div class="cf7-view-field-value cf7-view-field-type-entryDate-value">';
+						$field_html .= esc_html( get_the_date( $date_format, $sub->id() ) );
+						$field_html .= '</div>';
+					}
 					break;
 				case 'sequenceNumber':
 					$field_html .= '<div class="cf7-view-field-value cf7-view-field-type-sequenceNumber-value">';
@@ -322,15 +338,11 @@ class CF7_Views_Shortcode {
 	}
 
 	function get_pagination_info( $view_settings, $sub ) {
-		$page_no           = empty( $_GET['pagenum'] ) ? 1 : sanitize_text_field( $_GET['pagenum'] );
+		$page_no           = $this->get_page_no();
 		$submissions_count = $this->submissions_count;
 		$per_page          = $view_settings->viewSettings->multipleentries->perPage;
-		$from              = ( $page_no - 1 ) * $per_page;
-		if ( $submissions_count > $per_page ) {
-			$of = $per_page * $page_no;
-		} else {
-			$of = $submissions_count;
-		}
+		$from              = ( $page_no - 1 ) * $per_page + 1;
+		$of                = min( $per_page * $page_no, $submissions_count );
 
 		return sprintf(
 			__( 'Displaying %1$s - %2$s of %3$s', 'cf7-views' ),
@@ -339,6 +351,13 @@ class CF7_Views_Shortcode {
 			$submissions_count
 		);
 
+	}
+
+	/**
+	 * Current page number from the address.
+	 */
+	private function get_page_no() {
+		return isset( $_GET['pagenum'] ) && is_scalar( $_GET['pagenum'] ) ? max( 1, (int) $_GET['pagenum'] ) : 1;
 	}
 
 	function get_field_value( $key, $sub ) {
@@ -415,9 +434,11 @@ class CF7_Views_Shortcode {
 			foreach ( $this->repeater_fields as $repeater_id => $repeater_fields ) {
 				if ( in_array( $form_field_id, $repeater_fields ) ) {
 					// It's a repeater field
-					$count = $fields[ $repeater_id . '_count' ];
+					$count = isset( $fields[ $repeater_id . '_count' ] ) ? (int) $fields[ $repeater_id . '_count' ] : 0;
 					for ( $i = 1; $i <= $count; $i++ ) {
-						 $field_value .= isset( $fields[ $form_field_id . '__' . $i ] ) ? $fields[ $form_field_id . '__' . $i ] . "\r\n" : '';
+						if ( isset( $fields[ $form_field_id . '__' . $i ] ) ) {
+							$field_value .= esc_html( implode( ',', (array) $fields[ $form_field_id . '__' . $i ] ) ) . "\r\n";
+						}
 					}
 				}
 			}

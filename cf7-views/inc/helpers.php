@@ -110,3 +110,32 @@ function cf7_views_protect_meta( $protected, $meta_key ) {
 	return 'view_settings' === $meta_key ? true : $protected;
 }
 add_filter( 'is_protected_meta', 'cf7_views_protect_meta', 10, 2 );
+
+/**
+ * Permission needed to see, export and delete the stored entries.
+ *
+ * Entries have personal data of the people who sent the form, so only administrators see them.
+ *
+ * @return string
+ */
+function cf7_views_entries_capability() {
+	return apply_filters( 'cf7_views_entries_capability', 'manage_options' );
+}
+
+/**
+ * Prepare a CSV row. Spreadsheet apps run values which start with these characters as formulas,
+ * and visitors can send anything in a form. The added apostrophe makes them plain text.
+ *
+ * @param array $row Values.
+ * @return array
+ */
+function cf7_views_csv_row( $row ) {
+	foreach ( $row as $key => $value ) {
+		$value = (string) $value;
+		// Numbers and phone numbers, like -5 and +1 234, are safe and stay as they are.
+		if ( preg_match( '/^[=+\-@\t\r\n]/', $value ) && ! preg_match( '/^[+-][\d ().-]+$/D', $value ) ) {
+			$row[ $key ] = "'" . $value;
+		}
+	}
+	return $row;
+}

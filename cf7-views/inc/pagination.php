@@ -136,6 +136,10 @@ class CF7_View_Paginator {
 		 * @return string returns the html menu
 		 */
 	public function page_links( $path = '?', $ext = null ) {
+		// The path has the parameters of the current page address, which anyone can change.
+		$path = esc_url( $path );
+		$ext  = esc_attr( (string) $ext );
+
 		$adjacents = '2';
 		$prev      = $this->_page - 1;
 		$next      = $this->_page + 1;

@@ -11,6 +11,10 @@ class CF7_Views_Ajax {
 	}
 
 	public function get_form_fields() {
+		// Only the View builder needs the fields.
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( '', '', array( 'response' => 403 ) );
+		}
 
 		if ( ! empty( $_POST['form_id'] ) ) {
 			echo cf7_views_get_form_fields( sanitize_text_field( wp_unslash( $_POST['form_id'] ) ) );

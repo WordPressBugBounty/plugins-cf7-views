@@ -66,7 +66,7 @@ class CF7_Views_Posttype {
 			if ( ! empty( $view_settings_json ) ) {
 				$view_settings =  json_decode( $view_settings_json );
 				$view_type = $view_settings->viewType;
-				echo '<span>' . ucfirst( $view_type ) . '</span>';
+				echo '<span>' . esc_html( ucfirst( $view_type ) ) . '</span>';
 			}
 			break;
 		case 'view_source' :
@@ -80,8 +80,9 @@ class CF7_Views_Posttype {
 				if ( ! empty( $this->forms ) ) {
 					foreach ( $this->forms as $form ) {
 						if( $form->name() == $form_id){
-							printf('<a href="%s">' . $form->title() . '</a>',
-							admin_url('admin.php?page=wpcf7&post='.$form->id().'&action=edit')
+							printf( '<a href="%s">%s</a>',
+								esc_url( admin_url( 'admin.php?page=wpcf7&post=' . $form->id() . '&action=edit' ) ),
+								esc_html( $form->title() )
 							);
 						}
 					}
